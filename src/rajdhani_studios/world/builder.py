@@ -18,6 +18,7 @@ class Node:
     first_visit: str | None = None
     on_read: str | None = None
     sets_flag: str | None = None
+    goal: str | None = None
 
 
 def build_world() -> Node:
@@ -37,6 +38,7 @@ def build_world() -> Node:
             "Two junk folders sit in the corner. The master reel is bolted to the wall."
         ),
         description="Baburao eyes you from behind a teapot.",
+        goal="Read the note. Clear the junk. Don't touch the master reel.",
     )
     hera.children["old_canister"] = Node(
         name="old_canister", kind="dir", mode=0o755,

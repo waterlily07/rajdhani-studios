@@ -67,11 +67,15 @@ def _cmd_cd(fs: VirtualFS, args: list[str]) -> None:
             fs.cwd.append(seg)
 
     path = fs.cwd_path()
-    if path not in fs.visited and node.first_visit:
+    first_time = path not in fs.visited
+    if first_time and node.first_visit:
         print(term.narr(node.first_visit))
         fs.visited.add(path)
     elif node.description:
         print(term.narr(node.description))
+
+    if first_time and node.goal:
+        print(term.dim(f"  * {node.goal}"))
 
 
 _HELP = """Available commands:
