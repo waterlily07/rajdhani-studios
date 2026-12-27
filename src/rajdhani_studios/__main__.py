@@ -1,7 +1,4 @@
-def main() -> None:
-    print("Rajdhani Studios — premiere in progress. Nothing is built yet.")
-    print("Try: python -m rajdhani_studios")
-
+from rajdhani_studios.cli import main
 
 if __name__ == "__main__":
     main()
