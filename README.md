@@ -14,12 +14,15 @@ scrambled minutes before Friday's premiere.
 ## Status
 
 - [x] Phase 1 — Navigation & file ops (`pwd`, `ls`, `cd`, `cat`, `mkdir`,
-      `touch`, `rm`) on `/hera_pheri` and `/golmaal`
+      `touch`, `rm`) on all eight sets + `/studio_archive`
 - [ ] Phase 2 — Viewing & searching (YJHD, 3 Idiots minus vim)
 - [ ] Phase 3 — Permissions, umask, SUID/SGID/sticky, chattr, ACLs (Bodyguard, Om Shanti Om)
 - [ ] Phase 4 — Users & groups (Don, Deewar)
 - [ ] Phase 5 — vim state machine
 - [ ] Phase 6 — Archiving & compression (studio_archive)
+
+All eight film sets are walkable now. Each has narration, a goal hint on
+first visit, and at least one readable object. Verbs grow per phase.
 
 ## Running
 
@@ -40,6 +43,7 @@ Requires Python >= 3.10. No third-party dependencies.
     src/rajdhani_studios/
         cli.py              # REPL loop + command dispatch
         fs.py               # VirtualFS: tree, cwd, visited, flags
+        term.py             # tiny ANSI color helpers
         commands_read.py    # cat (grows into head/tail/grep)
         commands_file.py    # mkdir/touch/rm (grows into cp/mv)
         world/
