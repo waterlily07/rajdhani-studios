@@ -11,20 +11,40 @@ reels across eight iconic film sets — Hera Pheri, Yeh Jawaani Hai Deewani,
 Bodyguard, Om Shanti Om, Golmaal, 3 Idiots, Don, and Deewar — have been
 scrambled minutes before Friday's premiere.
 
-## Roadmap
+## Status
 
-- [ ] Phase 1 — Navigation & file ops (Hera Pheri, Golmaal)
+- [x] Phase 1 — Navigation & file ops (`pwd`, `ls`, `cd`, `cat`, `mkdir`,
+      `touch`, `rm`) on `/hera_pheri` and `/golmaal`
 - [ ] Phase 2 — Viewing & searching (YJHD, 3 Idiots minus vim)
-- [ ] Phase 3 — Permissions, umask, SUID/SGID/sticky, chattr (Bodyguard, Om Shanti Om minus ACL)
+- [ ] Phase 3 — Permissions, umask, SUID/SGID/sticky, chattr, ACLs (Bodyguard, Om Shanti Om)
 - [ ] Phase 4 — Users & groups (Don, Deewar)
-- [ ] Phase 5 — vim state machine, then ACLs
+- [ ] Phase 5 — vim state machine
 - [ ] Phase 6 — Archiving & compression (studio_archive)
 
 ## Running
 
     python -m rajdhani_studios
+    # or, after `pip install -e .`:
+    rajdhani
 
 Requires Python >= 3.10. No third-party dependencies.
+
+## Development
+
+    python -m venv .venv
+    source .venv/bin/activate
+    pip install -e .
+
+## Layout
+
+    src/rajdhani_studios/
+        cli.py              # REPL loop + command dispatch
+        fs.py               # VirtualFS: tree, cwd, visited, flags
+        commands_read.py    # cat (grows into head/tail/grep)
+        commands_file.py    # mkdir/touch/rm (grows into cp/mv)
+        world/
+            builder.py      # Node dataclass + build_world()
+            __init__.py
 
 ## License
 
