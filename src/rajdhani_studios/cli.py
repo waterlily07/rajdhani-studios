@@ -6,6 +6,7 @@ from rajdhani_studios.fs import VirtualFS
 from rajdhani_studios.commands_read import cmd_cat
 from rajdhani_studios.commands_file import cmd_mkdir, cmd_touch, cmd_rm
 from rajdhani_studios.world.builder import build_world
+from rajdhani_studios import term
 
 
 _INTRO_MARKER = os.path.join(
@@ -32,22 +33,27 @@ def _cmd_pwd(fs: VirtualFS, args: list[str]) -> None:
 def _cmd_ls(fs: VirtualFS, args: list[str]) -> None:
     node = fs._walk(fs.cwd)
     if node is None:
-        print("ls: cannot access current directory")
+        print(term.err("ls: cannot access current directory"))
+        return
+    if not node.children:
+        print(term.dim("(empty)"))
         return
     for name in sorted(node.children):
         child = node.children[name]
-        suffix = "/" if child.kind == "dir" else ""
-        print(f"{name}{suffix}")
+        if child.kind == "dir":
+            print(term.dir_(f"{name}/"))
+        else:
+            print(term.file_(name))
 
 
 def _cmd_cd(fs: VirtualFS, args: list[str]) -> None:
     target = args[0] if args else "/"
     node = fs.resolve(target)
     if node is None:
-        print(f"cd: {target}: No such file or directory")
+        print(term.err(f"cd: {target}: No such file or directory"))
         return
     if node.kind != "dir":
-        print(f"cd: {target}: Not a directory")
+        print(term.err(f"cd: {target}: Not a directory"))
         return
 
     if target.startswith("/"):
@@ -62,10 +68,31 @@ def _cmd_cd(fs: VirtualFS, args: list[str]) -> None:
 
     path = fs.cwd_path()
     if path not in fs.visited and node.first_visit:
-        print(node.first_visit)
+        print(term.narr(node.first_visit))
         fs.visited.add(path)
     elif node.description:
-        print(node.description)
+        print(term.narr(node.description))
+
+
+_HELP = """Available commands:
+
+  Moving around
+    pwd              show where you are
+    ls               list what's in this room
+    cd <place>       go to a place (cd .. goes up, cd / goes to studio root)
+
+  Looking at things
+    cat <file>       read a file
+
+  Changing things
+    mkdir [-p] <dir> create a folder
+    touch <file>     create an empty file
+    rm [-r] <thing>  delete (use -r for folders)
+
+  Other
+    clear            clear the screen
+    help             show this list
+    exit             leave the studio"""
 
 
 def main() -> None:
@@ -86,7 +113,7 @@ def main() -> None:
 
     while True:
         try:
-            line = input(f"{fs.cwd_path()}> ")
+            line = input(term.prompt_(f"{fs.cwd_path()} $ "))
         except (EOFError, KeyboardInterrupt):
             print()
             break
@@ -98,14 +125,16 @@ def main() -> None:
         try:
             argv = shlex.split(line)
         except ValueError as e:
-            print(f"shlex: {e}")
+            print(term.err(f"shlex: {e}"))
             continue
 
         cmd, *args = argv
         if cmd in ("exit", "quit"):
             break
         elif cmd == "help":
-            print("Commands: pwd, ls, cd, cat, mkdir, touch, rm, exit")
+            print(_HELP)
+        elif cmd == "clear":
+            os.system("clear" if os.name != "nt" else "cls")
         elif cmd == "pwd":
             _cmd_pwd(fs, args)
         elif cmd == "ls":
@@ -121,7 +150,8 @@ def main() -> None:
         elif cmd == "rm":
             cmd_rm(fs, args)
         else:
-            print(f"[not implemented] {cmd}")
+            print(term.err(f"{cmd}: not available yet."))
+            print(term.dim("  (try 'help' to see what works today)"))
 
     print("Premiere postponed. Come back soon.")
 

@@ -17,6 +17,8 @@ class VirtualFS:
 
     def resolve(self, path: str) -> Node | None:
         """Resolve absolute or relative path to a Node, or None if missing."""
+        if path == "~" or path.startswith("~/"):
+            path = path[1:] or "/"
         if path.startswith("/"):
             parts: list[str] = []
         else:
