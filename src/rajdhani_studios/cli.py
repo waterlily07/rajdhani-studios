@@ -2,6 +2,7 @@ import shlex
 
 from rajdhani_studios.fs import VirtualFS
 from rajdhani_studios.commands_read import cmd_cat
+from rajdhani_studios.commands_file import cmd_mkdir, cmd_touch, cmd_rm
 from rajdhani_studios.world.builder import build_world
 
 
@@ -74,7 +75,7 @@ def main() -> None:
         if cmd in ("exit", "quit"):
             break
         elif cmd == "help":
-            print("Commands: pwd, ls, cd, cat, exit")
+            print("Commands: pwd, ls, cd, cat, mkdir, touch, rm, exit")
         elif cmd == "pwd":
             _cmd_pwd(fs, args)
         elif cmd == "ls":
@@ -83,6 +84,12 @@ def main() -> None:
             _cmd_cd(fs, args)
         elif cmd == "cat":
             cmd_cat(fs, args)
+        elif cmd == "mkdir":
+            cmd_mkdir(fs, args)
+        elif cmd == "touch":
+            cmd_touch(fs, args)
+        elif cmd == "rm":
+            cmd_rm(fs, args)
         else:
             print(f"[not implemented] {cmd}")
 
