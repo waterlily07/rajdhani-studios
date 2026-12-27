@@ -1,9 +1,28 @@
+import os
 import shlex
+import sys
 
 from rajdhani_studios.fs import VirtualFS
 from rajdhani_studios.commands_read import cmd_cat
 from rajdhani_studios.commands_file import cmd_mkdir, cmd_touch, cmd_rm
 from rajdhani_studios.world.builder import build_world
+
+
+_INTRO_MARKER = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+    ".intro_shown",
+)
+
+
+def _seen_intro() -> bool:
+    return os.path.exists(_INTRO_MARKER)
+
+
+def _mark_intro() -> None:
+    try:
+        open(_INTRO_MARKER, "w").close()
+    except OSError:
+        pass
 
 
 def _cmd_pwd(fs: VirtualFS, args: list[str]) -> None:
@@ -50,13 +69,24 @@ def _cmd_cd(fs: VirtualFS, args: list[str]) -> None:
 
 
 def main() -> None:
+    argv_flags = sys.argv[1:]
+    force_intro = "--intro" in argv_flags or "-i" in argv_flags
+    silent = "--no-intro" in argv_flags or "-q" in argv_flags
+
     fs = VirtualFS(build_world())
-    print("Rajdhani Studios — premiere in progress.")
-    print("Type 'help' for commands, 'exit' to quit.\n")
+
+    if not silent:
+        os.system("clear" if os.name != "nt" else "cls")
+
+    if force_intro or (not silent and not _seen_intro()):
+        print("Rajdhani Studios — premiere in progress.")
+        print("You are the new junior sysadmin. The reels are scrambled.")
+        print("Type 'help' for commands, 'exit' to quit.\n")
+        _mark_intro()
 
     while True:
         try:
-            line = input(f"rajdhani@studio:{fs.cwd_path()}$ ")
+            line = input(f"{fs.cwd_path()}> ")
         except (EOFError, KeyboardInterrupt):
             print()
             break
