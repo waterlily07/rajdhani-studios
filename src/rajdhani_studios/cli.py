@@ -1,16 +1,60 @@
 import shlex
 
+from rajdhani_studios.fs import VirtualFS
 from rajdhani_studios.world.builder import build_world
 
 
+def _cmd_pwd(fs: VirtualFS, args: list[str]) -> None:
+    print(fs.cwd_path())
+
+
+def _cmd_ls(fs: VirtualFS, args: list[str]) -> None:
+    node = fs._walk(fs.cwd)
+    if node is None:
+        print("ls: cannot access current directory")
+        return
+    for name in sorted(node.children):
+        child = node.children[name]
+        suffix = "/" if child.kind == "dir" else ""
+        print(f"{name}{suffix}")
+
+
+def _cmd_cd(fs: VirtualFS, args: list[str]) -> None:
+    target = args[0] if args else "/"
+    node = fs.resolve(target)
+    if node is None:
+        print(f"cd: {target}: No such file or directory")
+        return
+    if node.kind != "dir":
+        print(f"cd: {target}: Not a directory")
+        return
+
+    if target.startswith("/"):
+        fs.cwd = []
+    parts = [p for p in target.split("/") if p and p != "."]
+    for seg in parts:
+        if seg == "..":
+            if fs.cwd:
+                fs.cwd.pop()
+        else:
+            fs.cwd.append(seg)
+
+    path = fs.cwd_path()
+    if path not in fs.visited and node.first_visit:
+        print(node.first_visit)
+        fs.visited.add(path)
+    elif node.description:
+        print(node.description)
+
+
 def main() -> None:
-    root = build_world()
+    fs = VirtualFS(build_world())
     print("Rajdhani Studios — premiere in progress.")
     print("Type 'help' for commands, 'exit' to quit.\n")
 
     while True:
         try:
-            line = input("rajdhani@studio:~$ ")
+            line = input(f"rajdhani@studio:{fs.cwd_path()}$ ")
         except (EOFError, KeyboardInterrupt):
             print()
             break
@@ -29,9 +73,15 @@ def main() -> None:
         if cmd in ("exit", "quit"):
             break
         elif cmd == "help":
-            print("Commands coming soon. World root has:", ", ".join(root.children))
+            print("Commands: pwd, ls, cd, exit")
+        elif cmd == "pwd":
+            _cmd_pwd(fs, args)
+        elif cmd == "ls":
+            _cmd_ls(fs, args)
+        elif cmd == "cd":
+            _cmd_cd(fs, args)
         else:
-            print(f"[not implemented] {cmd} {' '.join(args)}".rstrip())
+            print(f"[not implemented] {cmd}")
 
     print("Premiere postponed. Come back soon.")
 
